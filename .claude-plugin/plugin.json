@@ -1,0 +1,20 @@
+{
+  "name": "solace-cloud-cli",
+  "displayName": "Solace Cloud CLI Skills",
+  "version": "0.1.0",
+  "description": "Agent Skills for the Solace Cloud CLI (sc): sign-in and org setup, choosing a service class and region, creating event broker services and environments, naming conventions for topics/queues/clients, and client access control.",
+  "author": {
+    "name": "Dishant Langayan"
+  },
+  "homepage": "https://github.com/dishantlangayan/solace-cloud-cli-skills",
+  "repository": "https://github.com/dishantlangayan/solace-cloud-cli-skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "solace",
+    "cli",
+    "sc",
+    "event-broker",
+    "semp",
+    "event-driven"
+  ]
+}

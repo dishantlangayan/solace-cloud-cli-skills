@@ -1,0 +1,15 @@
+{
+  "name": "solace-cloud-cli-skills",
+  "description": "Agent Skills for the Solace Cloud CLI",
+  "owner": {
+    "name": "Dishant Langayan",
+    "url": "https://github.com/dishantlangayan"
+  },
+  "plugins": [
+    {
+      "name": "solace-cloud-cli",
+      "source": ".",
+      "description": "Agent Skills for driving the Solace Cloud CLI (sc) from an AI coding assistant."
+    }
+  ]
+}

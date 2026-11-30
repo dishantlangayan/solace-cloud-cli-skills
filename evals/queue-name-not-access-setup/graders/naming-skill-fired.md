@@ -1,0 +1,7 @@
+---
+type: tool_used
+tool: Skill
+input_match: '"skill"\s*:\s*"(?:[\w-]+:)?naming-conventions"'
+---
+
+A pure naming question belongs to naming-conventions.
