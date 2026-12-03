@@ -1,0 +1,51 @@
+name: Skill activation evals
+
+# Behavioural: asserts the right skill activates for a given request. Needs Claude Code
+# >= 2.1.269, an API key, and spends money, so it only runs when triggered by hand from
+# the Actions tab (or `gh workflow run evals.yml`), never on push or pull request.
+on:
+  workflow_dispatch:
+    inputs:
+      max-cost-usd:
+        description: Abort the run once it has spent this much
+        default: "20"
+
+jobs:
+  evals:
+    name: Skill activation evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      # Models are pinned so a model rollout is not misread as a skill regression.
+      # --threshold defaults to 1.0, which fails on anything less than perfect.
+      # --trust-plugin skips the interactive trust prompt, which CI cannot answer. Only
+      # someone with write access can dispatch this workflow, on a branch of this repo.
+      - name: Run eval suite
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_COST_USD: ${{ inputs.max-cost-usd }}
+        run: |
+          claude plugin eval . \
+            --trust-plugin \
+            --json eval-results.json \
+            --threshold 0.8 \
+            --model claude-sonnet-5 \
+            --judge-model claude-haiku-4-5 \
+            --no-publish \
+            --max-cost-usd "$MAX_COST_USD"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            eval-results.json
+            evals/results/

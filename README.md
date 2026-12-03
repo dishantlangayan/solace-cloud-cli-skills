@@ -109,12 +109,17 @@ SC_BIN=../solace-cloud-cli/bin/run.js node scripts/check-cli-drift.mjs
 
 Behavioural tests assert that the *right* skill activates for a given request, including
 near-miss cases where a sibling skill should win and one case where none should fire.
-These need Claude Code 2.1.269 or later and spend money on agent runs:
+These need Claude Code 2.1.269 or later and spend money on agent runs, so CI never runs
+them automatically. Run them locally:
 
 ```bash
 claude plugin eval . --no-publish --threshold 0.8 \
   --model claude-sonnet-5 --judge-model claude-haiku-4-5
 ```
+
+or trigger the **Skill activation evals** workflow from the Actions tab (or
+`gh workflow run evals.yml`). It needs an `ANTHROPIC_API_KEY` repository secret and
+uploads the results as the `eval-results` artifact.
 
 When you change anything a skill asserts about the CLI, verify it against the real CLI
 (`sc <command> --help`) and update `SOURCES.md` if a documentation page moved or changed.
