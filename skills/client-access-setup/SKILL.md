@@ -25,7 +25,7 @@ client-profile   which messaging capabilities are permitted    ├─→ client-
 | `sc broker acl-profile subscribe-share-name-exceptions create` | Shared-subscription names | same as above |
 | `sc broker acl-profile client-connect-exceptions create` | Restrict connecting addresses | `--name`/`-n`, `--address`/`-a` — both required |
 | `sc broker client-profile create` / `update` | Capabilities | `--name`/`-n` (**required**), `--allow-guaranteed-msg-send-enabled`, `--allow-guaranteed-msg-receive-enabled`, `--allow-guaranteed-endpoint-create-enabled`, `--allow-guaranteed-endpoint-create-durability` (`all`\|`durable`\|`non-durable`), `--allow-shared-subscriptions-enabled`, `--allow-transacted-sessions-enabled`, `--allow-bridge-connections-enabled`, `--compression-enabled`, `--eliding-enabled`, `--eliding-delay`, `--tls-allow-downgrade-to-plain-text-enabled`. The boolean flags accept a `--no-` form (`--no-allow-guaranteed-msg-send-enabled`) to turn a capability off |
-| `sc broker client-username create` / `update` | The identity | `--username`/`-u` (**required**), `--acl-profile-name`, `--client-profile-name`, `--password`, `--enabled`, `--subscription-manager-enabled`, `--guaranteed-endpoint-permission-override-enabled` |
+| `sc broker client-username create` / `update` | The identity | `--username`/`-u` (**required**), `--acl-profile-name`, `--client-profile-name`, `--password`, `--enabled`, `--subscription-manager-enabled`, `--guaranteed-endpoint-permission-override-enabled`. On `update`, the boolean flags accept a `--no-` form (`--no-enabled`) to turn them off |
 | `sc broker queue create` | Queue for Guaranteed consumption | `--name`/`-n` (**required**), `--access-type`/`-a`, `--permission`/`-p`, `--owner`/`-o`, `--max-msg-spool-usage`/`-s`, `--max-ttl`, `--max-redelivery-count`, `--dead-msg-queue` |
 | `sc broker queue subscriptions create` | Attract topics into a queue | `--name`/`-n`, `--topic`/`-t` — both required |
 
@@ -133,8 +133,8 @@ sc broker client-username display --username=default --json | jq '{clientUsernam
 
 Step 0 lists every username still bound to `default`. Move each one to dedicated profiles
 before narrowing the defaults, or it loses access. If the `default` username shows
-`enabled: true`, tell the user and have them disable it in the Cloud Console. The CLI
-can't currently set `enabled` to false (see "Revoking access").
+`enabled: true`, tell the user and, once they confirm, disable it with
+`sc broker client-username update --username=default --no-enabled`.
 
 ### 2. Decide what each application type gets
 
@@ -295,17 +295,13 @@ Every new Solace Cloud service already has these:
 ## Revoking access
 
 Disabling a username is reversible and takes effect immediately, so it's better than
-deleting. However, `sc broker client-username update` can currently only set `--enabled`
-to true; there is no `--no-enabled` form. To disable a username, use the Cloud Console,
-or cut off its connect access through its dedicated ACL profile:
+deleting:
 
 ```bash
-sc broker acl-profile update --name=acl-orders-consumer \
-  --client-connect-default-action=disallow
+sc broker client-username update --username=cu-orders-consumer --no-enabled
+sc broker client-username update --username=cu-orders-consumer --enabled      # restore
 sc broker client-username delete --username=cu-orders-consumer --no-prompt   # irreversible
 ```
 
-The ACL route only works when the profile is dedicated to that application type. On a
-shared profile, it would disconnect the other applications too. Removing a topic exception
-narrows access without touching the identity, which is usually the safer corrective
-action.
+Removing a topic exception narrows access without touching the identity, which is usually
+the safer corrective action.
