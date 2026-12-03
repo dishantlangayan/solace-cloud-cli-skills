@@ -86,9 +86,9 @@ prod-orders-fulfillment         # avoid
 |---|---|---|
 | Topic | `domain/noun/verb/version/properties…` | `finance/payment/created/v1/eu/web` |
 | Queue | `<app>-<purpose>` | `orders-fulfillment` |
-| Client username | `<app>-<role>` | `orders-svc-publisher` |
-| Client profile | named for the policy, shared | `standard-publisher` |
-| ACL profile | named for the policy, shared | `orders-readonly` |
+| Client username | `cu-<app>`, shared only by instances of one app type | `cu-orders-publisher` |
+| Client profile | `cp-<policy>`, shared by capability set | `cp-guaranteed-publisher` |
+| ACL profile | `acl-<app>`, one per app type | `acl-orders-consumer` |
 | Service | `<app-or-team>-<qualifier>` | `payments-primary` |
 | Message VPN | ≤26 chars, immutable | `payments-primary` |
 
